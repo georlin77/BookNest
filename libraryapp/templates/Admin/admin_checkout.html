@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% block title %}Circulation - Admin - BookNest{% endblock %}
+
+{% block content %}
+<section class="hero hero-small">
+  <div class="container">
+    <h1 class="mb-1">Check out and check in</h1>
+    <p class="hero-sub mb-0">Lend a book to a member, and take it back when it returns.</p>
+  </div>
+</section>
+
+<div class="container py-5">
+
+  {% for m in messages %}
+    <div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %}">{{ m }}</div>
+  {% endfor %}
+
+  <div class="row g-4">
+
+    <!-- Check out form -->
+    <div class="col-lg-4">
+      <div class="page-card sticky-form">
+        <h3 class="fs-3 mb-3">Check out a book</h3>
+
+        <form method="post">
+          {% csrf_token %}
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold" for="memberSearch">Member</label>
+            <div class="input-group mb-2">
+              <span class="input-group-text"><i class="bi bi-search"></i></span>
+              <input type="text" id="memberSearch" class="form-control" placeholder="Type a name to search" autocomplete="off">
+            </div>
+            <select class="form-select form-select-lg" id="member" name="member" required>
+              <option value="">Choose a member</option>
+              {% for m in members %}
+                <option value="{{ m.id }}">{{ m.name }} ({{ m.email }}){% if m.phone %} - {{ m.phone }}{% endif %}</option>
+              {% endfor %}
+            </select>
+            <div class="form-hint mt-1" id="memberHint"></div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold" for="book">Book</label>
+            <select class="form-select form-select-lg" id="book" name="book" required>
+              <option value="">Choose a book</option>
+              {% for b in books_available %}
+                <option value="{{ b.id }}">{{ b.title }} ({{ b.available_copies }} in)</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <p class="form-hint">Loan period: {{ loan_days }} days. Only books with a copy on the shelf are listed. To lend a copy a member has already reserved, use the Reservations page.</p>
+          <button class="btn btn-brand btn-lg w-100">Check out</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Borrowed now -->
+    <div class="col-lg-8">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fs-3 mb-0">Borrowed now</h3>
+        <span class="badge text-bg-light border">{{ borrowed|length }} book{{ borrowed|length|pluralize }}</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th>Book</th>
+              <th>Member</th>
+              <th>Lent on</th>
+              <th>Due back</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in borrowed %}
+              <tr class="{% if r.days_over %}overdue-row{% endif %}">
+                <td>
+                  <div class="fw-semibold">{{ r.book.title }}</div>
+                  <div class="small text-muted-2">{{ r.book.author }}</div>
+                </td>
+                <td>
+                  <div class="fw-semibold">{{ r.user.name }}</div>
+                  <div class="small text-muted-2">{{ r.user.phone|default:r.user.email }}</div>
+                </td>
+                <td class="text-nowrap small">{{ r.issued_on|date:"d M Y" }}</td>
+                <td class="text-nowrap">
+                  <div class="small">{{ r.due_on|date:"d M Y" }}</div>
+                  {% if r.days_over %}
+                    <span class="badge text-bg-danger">Overdue {{ r.days_over }} day{{ r.days_over|pluralize }}</span>
+                  {% elif r.due_in == 0 %}
+                    <span class="badge text-bg-warning">Due today</span>
+                  {% else %}
+                    <span class="badge text-bg-success">{{ r.due_in }} day{{ r.due_in|pluralize }} left</span>
+                  {% endif %}
+                </td>
+                <td class="text-end">
+                  <form method="post" action="{% url 'admin_checkin' r.id %}" onsubmit="return confirm('Check this book in?');">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-outline-dark"><i class="bi bi-box-arrow-in-down me-1"></i>Check in</button>
+                  </form>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="text-center text-muted-2 py-5">No books are borrowed right now.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // type a name and the Member list narrows down
+  var sel  = document.getElementById('member');
+  var box  = document.getElementById('memberSearch');
+  var hint = document.getElementById('memberHint');
+  var all  = Array.from(sel.options).slice(1).map(function (o) {
+    return { v: o.value, t: o.text };
+  });
+
+  function fill(list, keep) {
+    sel.innerHTML = '<option value="">Choose a member</option>';
+    list.forEach(function (m) {
+      var o = document.createElement('option');
+      o.value = m.v;
+      o.textContent = m.t;
+      if (m.v === keep) o.selected = true;
+      sel.appendChild(o);
+    });
+  }
+
+  box.addEventListener('input', function () {
+    var q = this.value.trim().toLowerCase();
+    var list = all.filter(function (m) { return m.t.toLowerCase().indexOf(q) !== -1; });
+    fill(list, sel.value);
+    if (q && list.length === 1) sel.value = list[0].v;      // one match: pick it
+    hint.textContent = q ? list.length + (list.length === 1 ? ' member matches' : ' members match') : '';
+  });
+</script>
+{% endblock %}

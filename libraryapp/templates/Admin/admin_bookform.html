@@ -1,0 +1,44 @@
+<div class="row">
+  <div class="col-md-8 mb-3">
+    <label class="form-label fw-semibold" for="title">Title</label>
+    <input type="text" class="form-control form-control-lg" id="title" name="title" value="{{ b.title }}" required>
+  </div>
+  <div class="col-md-4 mb-3">
+    <label class="form-label fw-semibold" for="isbn">ISBN</label>
+    <input type="text" class="form-control form-control-lg" id="isbn" name="isbn" value="{{ b.isbn }}" required>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-6 mb-3">
+    <label class="form-label fw-semibold" for="author">Author</label>
+    <input type="text" class="form-control form-control-lg" id="author" name="author" value="{{ b.author }}" required>
+  </div>
+  <div class="col-md-3 mb-3">
+    <label class="form-label fw-semibold" for="genre">Genre</label>
+    <select class="form-select form-select-lg" id="genre" name="genre">
+      {% for g in genres %}
+        <option value="{{ g }}" {% if b.genre == g %}selected{% endif %}>{{ g }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3 mb-3">
+    <label class="form-label fw-semibold" for="total_copies">Copies</label>
+    <input type="number" min="1" class="form-control form-control-lg" id="total_copies" name="total_copies" value="{{ b.total_copies|default:1 }}" required>
+  </div>
+</div>
+
+<div class="mb-3">
+  <label class="form-label fw-semibold" for="description">Description</label>
+  <textarea class="form-control form-control-lg" id="description" name="description" rows="4">{{ b.description }}</textarea>
+</div>
+
+<div class="mb-4">
+  <label class="form-label fw-semibold" for="cover">Cover image {% if b.cover %}<span class="text-muted-2 fw-normal">(choose a file only to replace it)</span>{% endif %}</label>
+  <input type="file" class="form-control form-control-lg" id="cover" name="cover" accept="image/*">
+  {% if b.cover %}
+    <img id="coverPreview" class="cover-preview" src="{{ b.cover.url }}" alt="Cover">
+  {% else %}
+    <img id="coverPreview" class="cover-preview d-none" alt="Cover preview">
+  {% endif %}
+</div>

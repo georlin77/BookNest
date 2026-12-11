@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block title %}My Home - BookNest{% endblock %}
+
+{% block content %}
+<!-- Search banner -->
+<section class="hero hero-home">
+  <div class="container">
+    <p class="hero-sub mb-1" id="greet">Welcome back</p>
+    <h1 class="mb-4">What will you read next, {{ first }}?</h1>
+
+    <form class="search-bar" method="get" action="{% url 'user_home' %}">
+      <i class="bi bi-search"></i>
+      <input type="text" name="q" value="{{ q }}" placeholder="Search by title, author, ISBN or genre">
+      <button class="btn btn-brand px-4">Search</button>
+    </form>
+
+    <div class="genre-row mt-3">
+      {% for g in genres %}
+        <a href="?genre={{ g }}" class="genre-chip {% if genre == g %}active{% endif %}">{{ g }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Stats strip -->
+<div class="container">
+  <div class="stats-strip">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <a href="{% url 'user_myreservations' %}" class="stat-item">
+          <div class="icon-box"><i class="bi bi-bookmark-check"></i></div>
+          <div><div class="num">{{ reserved_count }}</div><div class="lbl">Active reservations</div></div>
+        </a>
+      </div>
+      <div class="col-md-4">
+        <a href="{% url 'user_myreservations' %}" class="stat-item">
+          <div class="icon-box"><i class="bi bi-hourglass-split"></i></div>
+          <div><div class="num">{{ waiting_count }}</div><div class="lbl">On waitlist</div></div>
+        </a>
+      </div>
+      <div class="col-md-4">
+        <a href="{% url 'user_feedback' %}" class="stat-item">
+          <div class="icon-box"><i class="bi bi-chat-square-text"></i></div>
+          <div><div class="num">{{ feedback_count }}</div><div class="lbl">Feedback sent</div></div>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Books -->
+<div class="container py-5">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h2 class="fs-2 fw-semibold mb-0">
+      {% if q %}Results for "{{ q }}"{% elif genre %}{{ genre }} books{% else %}Books in the library{% endif %}
+    </h2>
+    {% if q or genre %}
+      <a href="{% url 'user_home' %}" class="btn btn-sm btn-outline-dark">Show all books</a>
+    {% endif %}
+  </div>
+
+    <div class="row g-4 books-scroll">
+    {% for b in books %}
+    
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="{% url 'user_bookdetail' b.id %}" class="card-link">
+          <div class="book-card">
+            <div class="book-cover {% cycle 'c1' 'c2' 'c3' 'c4' %}">
+              {% if b.cover %}
+                <img src="{{ b.cover.url }}" alt="{{ b.title }}">
+              {% else %}
+                <i class="bi bi-book"></i>
+              {% endif %}
+            </div>
+            <div class="book-info">
+              <div class="book-title">{{ b.title }}</div>
+              <div class="book-author">{{ b.author }}</div>
+              <div class="small text-muted-2 mb-2">{{ b.genre }}</div>
+              {% if b.available_copies > 0 %}
+                <span class="badge text-bg-success">{{ b.available_copies }} of {{ b.total_copies }} in</span>
+              {% else %}
+                <span class="badge text-bg-warning">All copies out</span>
+              {% endif %}
+            </div>
+          </div>
+        </a>
+      </div>
+    {% empty %}
+      <div class="col-12">
+        <div class="recent-item text-center text-muted-2 py-5">
+          <i class="bi bi-journal-x fs-1"></i>
+          <p class="mt-2 mb-0">
+            {% if total_books == 0 %}The library has no books yet. Please check back soon.{% else %}No books match your search.{% endif %}
+          </p>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // greeting based on the visitor's own clock
+  var h = new Date().getHours();
+  var g = h < 12 ? 'Good morning' : (h < 17 ? 'Good afternoon' : 'Good evening');
+  document.getElementById('greet').textContent = g + ', welcome back';
+</script>
+{% endblock %}

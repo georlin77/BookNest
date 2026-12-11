@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block title %}Edit profile - BookNest{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="page-card mx-auto" style="max-width: 42rem;">
+    <h2 class="fs-1 fw-semibold mb-1">Edit profile</h2>
+    <p class="text-muted-2 mb-4">Update your details. Leave the password blank to keep the current one.</p>
+
+    {% if error %}
+      <div class="alert alert-danger d-flex align-items-center gap-2">
+        <i class="bi bi-exclamation-circle"></i> {{ error }}
+      </div>
+    {% endif %}
+
+    <form method="post" id="editForm" novalidate>
+      {% csrf_token %}
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold" for="name">Full name</label>
+        <input type="text" class="form-control form-control-lg" id="name" name="name" value="{% if v %}{{ v.name }}{% else %}{{ u.name }}{% endif %}" required>
+        <div class="invalid-feedback">Please enter your name.</div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label fw-semibold" for="email">Email</label>
+          <input type="email" class="form-control form-control-lg" id="email" name="email" value="{% if v %}{{ v.email }}{% else %}{{ u.email }}{% endif %}" required>
+          <div class="invalid-feedback">Enter a valid email, like name@gmail.com.</div>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label fw-semibold" for="phone">Mobile number</label>
+          <div class="input-group input-group-lg has-validation">
+            <span class="input-group-text">+91</span>
+            <input type="tel" class="form-control" id="phone" name="phone" value="{% if v %}{{ v.phone }}{% else %}{{ u.phone }}{% endif %}" inputmode="numeric" maxlength="14" required>
+            <div class="invalid-feedback">Enter 10 digits starting with 6, 7, 8 or 9.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold" for="address">Address</label>
+        <textarea class="form-control form-control-lg" id="address" name="address" rows="3">{% if v %}{{ v.address }}{% else %}{{ u.address }}{% endif %}</textarea>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label fw-semibold" for="pswd">New password</label>
+        <input type="password" class="form-control form-control-lg" id="pswd" name="pswd" placeholder="Leave blank to keep current">
+        <div class="invalid-feedback">At least 6 characters, or leave it blank.</div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button class="btn btn-brand btn-lg px-4">Save changes</button>
+        <a href="{% url 'user_profile' %}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  var form = document.getElementById('editForm');
+  var f = {
+    name: document.getElementById('name'),
+    email: document.getElementById('email'),
+    phone: document.getElementById('phone'),
+    pswd: document.getElementById('pswd')
+  };
+
+  // same rules as the server
+  var rules = {
+    name:  function (v) { return v.trim().length > 0; },
+    email: function (v) { return /^(?=.{3,30}@)[A-Za-z0-9]+(\.[A-Za-z0-9]+)*@gmail\.com$/.test(v.trim()); },
+    phone: function (v) { return /^[6-9][0-9]{9}$/.test(cleanPhone(v)); },
+    pswd:  function (v) { return v === '' || v.length >= 6; }       // blank is fine here
+  };
+
+  // remove +91, spaces, dashes and a leading 0
+  function cleanPhone(v) {
+    var d = v.replace(/\D/g, '');
+    if (d.length === 12 && d.indexOf('91') === 0) d = d.slice(2);
+    else if (d.length === 11 && d.charAt(0) === '0') d = d.slice(1);
+    return d;
+  }
+
+  function check(key) {
+    var ok = rules[key](f[key].value);
+    f[key].classList.toggle('is-invalid', !ok);
+    f[key].classList.toggle('is-valid', ok && f[key].value !== '');
+    return ok;
+  }
+
+  Object.keys(f).forEach(function (key) {
+    f[key].addEventListener('blur', function () { check(key); });
+    f[key].addEventListener('input', function () {
+      if (f[key].classList.contains('is-invalid') || f[key].classList.contains('is-valid')) check(key);
+    });
+  });
+
+  // phone: tidy the number as it is typed or pasted
+  f.phone.addEventListener('input', function () {
+    this.value = cleanPhone(this.value).slice(0, 10);
+  });
+  f.phone.value = cleanPhone(f.phone.value).slice(0, 10);   // fix an older saved number on load
+
+  form.addEventListener('submit', function (e) {
+    var allOk = true;
+    Object.keys(f).forEach(function (key) { if (!check(key)) allOk = false; });
+    if (!allOk) e.preventDefault();
+  });
+</script>
+{% endblock %}

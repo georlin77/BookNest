@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% block title %}Admin dashboard - BookNest{% endblock %}
+
+{% block content %}
+<section class="hero hero-small">
+  <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div>
+      <h1 class="mb-1">Admin dashboard</h1>
+      <p class="hero-sub mb-0">A quick look at your library.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'admin_checkout' %}" class="btn btn-outline-light btn-lg"><i class="bi bi-arrow-left-right me-1"></i> Check out</a>
+      <a href="{% url 'admin_addbook' %}" class="btn btn-brand btn-lg"><i class="bi bi-plus-lg me-1"></i> Add book</a>
+    </div>
+  </div>
+</section>
+
+<div class="container py-5">
+
+  <!-- Library numbers -->
+  <div class="row g-4">
+    <div class="col-6 col-lg-3">
+      <a href="{% url 'admin_managebooks' %}" class="card-link">
+        <div class="feature-card admin-stat">
+          <div class="icon-box"><i class="bi bi-journal-bookmark"></i></div>
+          <div class="num">{{ books }}</div>
+          <div class="lbl">Books</div>
+        </div>
+      </a>
+    </div>
+         <div class="col-6 col-lg-3">
+      <div class="feature-card admin-stat">
+        <div class="icon-box"><i class="bi bi-people"></i></div>
+        <div class="num">{{ members }}</div>
+        <div class="lbl">Members</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <a href="{% url 'admin_feedback' %}" class="card-link">
+        <div class="feature-card admin-stat">
+          <div class="icon-box"><i class="bi bi-chat-square-text"></i></div>
+          <div class="num">{{ feedback_count }}</div>
+          <div class="lbl">Feedback received</div>
+        </div>
+      </a>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="feature-card admin-stat">
+        <div class="icon-box"><i class="bi bi-star"></i></div>
+        <div class="num">{{ avg_rating }}<span class="fs-6 text-muted-2"> / 5</span></div>
+        <div class="lbl">Average rating</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Circulation numbers -->
+  <h2 class="fs-3 fw-semibold mt-5 mb-3">Circulation</h2>
+  <div class="row g-4">
+    <div class="col-6 col-lg-3">
+      <a href="{% url 'admin_reservations' %}?tab=ready" class="card-link">
+        <div class="feature-card admin-stat">
+          <div class="icon-box"><i class="bi bi-bookmark-check"></i></div>
+          <div class="num">{{ ready_count }}</div>
+          <div class="lbl">Ready to collect</div>
+        </div>
+      </a>
+    </div>
+    <div class="col-6 col-lg-3">
+      <a href="{% url 'admin_reservations' %}?tab=waiting" class="card-link">
+        <div class="feature-card admin-stat">
+          <div class="icon-box"><i class="bi bi-hourglass-split"></i></div>
+          <div class="num">{{ waiting_total }}</div>
+          <div class="lbl">On waitlists</div>
+        </div>
+      </a>
+    </div>
+    <div class="col-6 col-lg-3">
+      <a href="{% url 'admin_checkout' %}" class="card-link">
+        <div class="feature-card admin-stat">
+          <div class="icon-box"><i class="bi bi-arrow-left-right"></i></div>
+          <div class="num">{{ borrowed_count }}</div>
+          <div class="lbl">Borrowed now</div>
+        </div>
+      </a>
+    </div>
+    <div class="col-6 col-lg-3">
+      <a href="{% url 'admin_checkout' %}" class="card-link">
+        <div class="feature-card admin-stat">
+          <div class="icon-box" {% if overdue_count %}style="background:#FEE2E2;color:#B91C1C;"{% endif %}><i class="bi bi-exclamation-triangle"></i></div>
+          <div class="num">{{ overdue_count }}</div>
+          <div class="lbl">Overdue</div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <div class="row g-4 mt-1">
+
+    <!-- Latest feedback -->
+    <div class="col-lg-7">
+      <div class="panel">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div class="panel-title mb-0">Latest feedback</div>
+          <a href="{% url 'admin_feedback' %}" class="small fw-semibold">View all</a>
+        </div>
+        {% for f in recent_feedback %}
+          <div class="row-item">
+            <div class="mini-avatar">{{ f.user.name|first|upper }}</div>
+            <div class="flex-grow-1">
+              <div class="fw-semibold">{{ f.subject }}</div>
+              <div class="small text-muted-2">{{ f.user.name }} &middot; {{ f.date|date:"d M Y" }}</div>
+            </div>
+            <div class="stars">{{ f.stars }}</div>
+          </div>
+        {% empty %}
+          <p class="text-muted-2 mb-0">No feedback yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- New members -->
+    <div class="col-lg-5">
+      <div class="panel">
+        <div class="panel-title">New members</div>
+        {% for m in recent_members %}
+          <div class="row-item">
+            <div class="mini-avatar">{{ m.name|first|upper }}</div>
+            <div class="flex-grow-1">
+              <div class="fw-semibold">{{ m.name }}</div>
+              <div class="small text-muted-2 text-break">{{ m.email }}</div>
+            </div>
+            <div class="small text-muted-2">{{ m.joined|date:"d M" }}</div>
+          </div>
+        {% empty %}
+          <p class="text-muted-2 mb-0">No members yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

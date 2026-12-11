@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Feedback - Admin - BookNest{% endblock %}
+
+{% block content %}
+<section class="hero hero-small">
+  <div class="container">
+    <h1 class="mb-1">Member feedback</h1>
+    <p class="hero-sub mb-0">{{ total }} message{{ total|pluralize }} received in total.</p>
+  </div>
+</section>
+
+<div class="container py-5">
+
+  <!-- Filter by rating -->
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="{% url 'admin_feedback' %}" class="filter-chip {% if not rating %}active{% endif %}">All</a>
+    <a href="?rating=5" class="filter-chip {% if rating == '5' %}active{% endif %}">5 &#9733;</a>
+    <a href="?rating=4" class="filter-chip {% if rating == '4' %}active{% endif %}">4 &#9733;</a>
+    <a href="?rating=3" class="filter-chip {% if rating == '3' %}active{% endif %}">3 &#9733;</a>
+    <a href="?rating=2" class="filter-chip {% if rating == '2' %}active{% endif %}">2 &#9733;</a>
+    <a href="?rating=1" class="filter-chip {% if rating == '1' %}active{% endif %}">1 &#9733;</a>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Member</th>
+          <th>Subject</th>
+          <th>Message</th>
+          <th>Rating</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in feedbacks %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>
+              <div class="fw-semibold">{{ f.user.name }}</div>
+              <div class="small text-muted-2">{{ f.user.email }}</div>
+            </td>
+            <td class="fw-semibold">{{ f.subject }}</td>
+            <td class="msg-cell">{{ f.feedback }}</td>
+            <td class="stars">{{ f.stars }}</td>
+            <td class="text-nowrap small text-muted-2">{{ f.date|date:"d M Y, H:i" }}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="text-center text-muted-2 py-5">No feedback found.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+{% endblock %}

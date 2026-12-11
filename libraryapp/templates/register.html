@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% block title %}Register - BookNest{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="auth-wrap">
+    <div class="row g-0">
+
+      <!-- Left panel -->
+      <div class="col-md-5">
+        <div class="auth-side">
+          <h2 class="fs-2 fw-semibold">Join BookNest</h2>
+          <p class="hero-sub">One account for everything the library offers.</p>
+          <ul class="list-unstyled mb-0">
+            <li class="d-flex gap-2 mb-2"><i class="bi bi-check-circle-fill"></i> See if a book is in before you go</li>
+            <li class="d-flex gap-2 mb-2"><i class="bi bi-check-circle-fill"></i> Reserve a copy or join the waitlist</li>
+            <li class="d-flex gap-2"><i class="bi bi-check-circle-fill"></i> Track and cancel your reservations</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Form -->
+      <div class="col-md-7">
+        <div class="auth-form">
+          <h3 class="fs-2 mb-3">Create your account</h3>
+
+          {% if error %}
+            <div class="alert alert-danger d-flex align-items-center gap-2">
+              <i class="bi bi-exclamation-circle"></i> {{ error }}
+            </div>
+          {% endif %}
+
+          <form method="post" id="regForm" novalidate>
+            {% csrf_token %}
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold" for="name">Full name</label>
+              <input type="text" class="form-control form-control-lg" id="name" name="name" value="{{ v.name }}" required>
+              <div class="invalid-feedback">Please enter your name.</div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-semibold" for="email">Email</label>
+                                <input type="email" class="form-control form-control-lg" id="email" name="email" value="{{ v.email }}" placeholder="abc1@gmail.com" required>
+                <div class="invalid-feedback">Use a Gmail address like abc@gmail.com.</div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-semibold" for="phone">Mobile number</label>
+                <div class="input-group input-group-lg has-validation">
+                  <span class="input-group-text">+91</span>
+                  <input type="tel" class="form-control" id="phone" name="phone" value="{{ v.phone }}" inputmode="numeric" maxlength="14" placeholder="" required>
+                  <div class="invalid-feedback">Enter 10 digits starting with 6, 7, 8 or 9.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-semibold" for="pswd">Password</label>
+                <input type="password" class="form-control form-control-lg" id="pswd" name="pswd" required>
+                <div class="invalid-feedback">At least 6 characters.</div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-semibold" for="cpswd">Confirm password</label>
+                <input type="password" class="form-control form-control-lg" id="cpswd" name="cpswd" required>
+                <div class="invalid-feedback">Passwords do not match.</div>
+              </div>
+            </div>
+
+            <button class="btn btn-brand btn-lg w-100">Register</button>
+          </form>
+
+          <p class="mt-4 mb-0 text-center text-muted-2">
+            Already a member? <a href="{% url 'login' %}" class="fw-semibold">Log in</a>
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  var form = document.getElementById('regForm');
+  var f = {
+    name: document.getElementById('name'),
+    email: document.getElementById('email'),
+    phone: document.getElementById('phone'),
+    pswd: document.getElementById('pswd'),
+    cpswd: document.getElementById('cpswd')
+  };
+
+  // same rules as the server
+  var rules = {
+    name:  function (v) { return v.trim().length > 0; },
+    email: function (v) { return /^(?=.{3,30}@)[A-Za-z0-9]+(\.[A-Za-z0-9]+)*@gmail\.com$/.test(v.trim()); },
+    phone: function (v) { return /^[6-9][0-9]{9}$/.test(cleanPhone(v)); },
+    pswd:  function (v) { return v.length >= 6; },
+    cpswd: function (v) { return v === f.pswd.value && v.length > 0; }
+  };
+
+  // remove +91, spaces, dashes and a leading 0
+  function cleanPhone(v) {
+    var d = v.replace(/\D/g, '');
+    if (d.length === 12 && d.indexOf('91') === 0) d = d.slice(2);
+    else if (d.length === 11 && d.charAt(0) === '0') d = d.slice(1);
+    return d;
+  }
+
+  function check(key) {
+    var ok = rules[key](f[key].value);
+    f[key].classList.toggle('is-invalid', !ok);
+    f[key].classList.toggle('is-valid', ok);
+    return ok;
+  }
+
+  Object.keys(f).forEach(function (key) {
+    f[key].addEventListener('blur', function () { check(key); });
+    f[key].addEventListener('input', function () {
+      if (f[key].classList.contains('is-invalid') || f[key].classList.contains('is-valid')) check(key);
+      if (key === 'pswd' && f.cpswd.value) check('cpswd');
+    });
+  });
+
+  // phone: tidy the number as it is typed or pasted
+  f.phone.addEventListener('input', function () {
+    this.value = cleanPhone(this.value).slice(0, 10);
+  });
+
+  form.addEventListener('submit', function (e) {
+    var allOk = true;
+    Object.keys(f).forEach(function (key) { if (!check(key)) allOk = false; });
+    if (!allOk) e.preventDefault();
+  });
+</script>
+{% endblock %}

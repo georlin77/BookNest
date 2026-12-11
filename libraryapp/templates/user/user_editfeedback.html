@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Edit feedback - BookNest{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="page-card mx-auto" style="max-width: 36rem;">
+    <h2 class="fs-1 fw-semibold mb-4">Edit feedback</h2>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label fw-semibold" for="subject">Subject</label>
+        <input type="text" class="form-control form-control-lg" id="subject" name="subject" value="{{ f.subject }}" maxlength="200" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold" for="feedback">Your message</label>
+        <textarea class="form-control form-control-lg" id="feedback" name="feedback" rows="4" required>{{ f.feedback }}</textarea>
+      </div>
+      <div class="mb-4">
+        <div class="form-label fw-semibold">Rating</div>
+        <div class="star-rating">
+          <input type="radio" name="rating" id="r5" value="5" {% if f.rating == 5 %}checked{% endif %}><label for="r5" title="5 stars">★</label>
+          <input type="radio" name="rating" id="r4" value="4" {% if f.rating == 4 %}checked{% endif %}><label for="r4" title="4 stars">★</label>
+          <input type="radio" name="rating" id="r3" value="3" {% if f.rating == 3 %}checked{% endif %}><label for="r3" title="3 stars">★</label>
+          <input type="radio" name="rating" id="r2" value="2" {% if f.rating == 2 %}checked{% endif %}><label for="r2" title="2 stars">★</label>
+          <input type="radio" name="rating" id="r1" value="1" {% if f.rating == 1 %}checked{% endif %}><label for="r1" title="1 star">★</label>
+        </div>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-brand btn-lg px-4">Save changes</button>
+        <a href="{% url 'user_feedback' %}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

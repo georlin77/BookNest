@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% block title %}{{ b.title }} - BookNest{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-md-5">
+
+  <nav class="crumb mb-3">
+    <a href="{% url 'user_home' %}">Books</a>
+    <i class="bi bi-chevron-right"></i>
+    <a href="{% url 'user_home' %}?genre={{ b.genre }}">{{ b.genre }}</a>
+    <i class="bi bi-chevron-right"></i>
+    <span>{{ b.title }}</span>
+  </nav>
+
+  {% for m in messages %}
+    <div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %}">{{ m }}</div>
+  {% endfor %}
+
+  <div class="row g-4 g-lg-5">
+
+    <!-- Cover -->
+    <div class="col-md-4 col-lg-3">
+      <div class="detail-sticky">
+        <div class="detail-cover {% if not b.cover %}c1{% endif %}">
+          {% if b.cover %}
+            <img src="{{ b.cover.url }}" alt="{{ b.title }}">
+          {% else %}
+            <i class="bi bi-book"></i>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Details -->
+    <div class="col-md-8 col-lg-9">
+      <div class="page-card">
+
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+          <span class="badge text-bg-light border">{{ b.genre }}</span>
+          {% if b.available_copies > 0 %}
+            <span class="avail-pill in"><i class="bi bi-check-circle-fill"></i> Available</span>
+          {% else %}
+            <span class="avail-pill out"><i class="bi bi-clock-history"></i> All copies out</span>
+          {% endif %}
+        </div>
+
+        <h1 class="fs-1 fw-semibold mb-1">{{ b.title }}</h1>
+        <p class="fs-5 text-muted-2 mb-4">by {{ b.author }}</p>
+
+        <div class="row g-3">
+          <div class="col-6 col-lg-3"><div class="info-box"><div class="info-label">ISBN</div><div class="fw-semibold text-break">{{ b.isbn }}</div></div></div>
+          <div class="col-6 col-lg-3"><div class="info-box"><div class="info-label">On the shelf</div><div class="fw-semibold">{{ b.available_copies }} of {{ b.total_copies }}</div></div></div>
+          <div class="col-6 col-lg-3"><div class="info-box"><div class="info-label">People waiting</div><div class="fw-semibold">{{ waiting_count }}</div></div></div>
+          <div class="col-6 col-lg-3"><div class="info-box"><div class="info-label">Hold period</div><div class="fw-semibold">{{ hold_hours }} hours</div></div></div>
+        </div>
+
+        <h2 class="fs-4 mt-4 mb-2">About this book</h2>
+        <p class="mb-0 text-muted-2">{{ b.description|default:"No description has been added yet."|linebreaksbr }}</p>
+
+        <!-- What the member can do -->
+        <div class="action-box">
+          {% if my.status == 'reserved' %}
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+              <div>
+                <span class="badge text-bg-success mb-2">Reserved for you</span>
+                <div class="fw-semibold">Collect it by {{ my.expires_at|date:"l, d M, g:i A" }}</div>
+                <div class="small text-muted-2">{{ left_text }}. After that the copy goes to the next person.</div>
+              </div>
+              <form method="post" action="{% url 'user_cancelreservation' my.id %}" onsubmit="return confirm('Cancel this reservation?');">
+                {% csrf_token %}
+                <button class="btn btn-outline-danger">Cancel reservation</button>
+              </form>
+            </div>
+            <div class="progress hold-bar mt-3"><div class="progress-bar {% if urgent %}bg-warning{% endif %}" data-pct="{{ hold_pct }}"></div></div>
+
+          {% elif my.status == 'waiting' %}
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+              <div>
+                <span class="badge text-bg-warning mb-2">Waitlist position {{ position }}</span>
+                <div class="fw-semibold">You are in line for this book</div>
+                <div class="small text-muted-2">When it is your turn, a copy is held for you for {{ hold_hours }} hours and we send you a notification.</div>
+              </div>
+              <form method="post" action="{% url 'user_cancelreservation' my.id %}" onsubmit="return confirm('Leave the waitlist?');">
+                {% csrf_token %}
+                <button class="btn btn-outline-danger">Leave waitlist</button>
+              </form>
+            </div>
+
+          {% elif my.status == 'issued' %}
+            <span class="badge text-bg-primary mb-2">Borrowed</span>
+            <div class="fw-semibold">You have this book. Due back {{ my.due_on|date:"d M Y" }}.</div>
+
+          {% elif b.available_copies > 0 %}
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+              <div>
+                <span class="badge text-bg-success mb-2">{{ b.available_copies }} in stock</span>
+                <div class="fw-semibold">Reserve a copy</div>
+                <div class="small text-muted-2">We hold it for you for {{ hold_hours }} hours. Collect it within one day.</div>
+              </div>
+              <form method="post" action="{% url 'user_reserve' b.id %}">
+                {% csrf_token %}
+                <button class="btn btn-brand btn-lg px-4"><i class="bi bi-bookmark-plus me-1"></i> Reserve a copy</button>
+              </form>
+            </div>
+
+          {% else %}
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+              <div>
+                <span class="badge text-bg-warning mb-2">All copies out</span>
+                <div class="fw-semibold">{{ waiting_count }} {% if waiting_count == 1 %}person is{% else %}people are{% endif %} already waiting</div>
+                <div class="small text-muted-2">Join the line and we will notify you when it is your turn.</div>
+              </div>
+              <form method="post" action="{% url 'user_reserve' b.id %}">
+                {% csrf_token %}
+                <button class="btn btn-brand btn-lg px-4"><i class="bi bi-hourglass-split me-1"></i> Join waitlist</button>
+              </form>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Rules -->
+      <div class="panel panel-auto mt-4">
+        <div class="panel-title">Good to know</div>
+        <ul class="rules-list">
+          <li><i class="bi bi-clock-history"></i><div><b>{{ hold_hours }}-hour hold.</b> A reserved copy is kept for you for one day. If you do not collect it in time, it goes back on the shelf.</div></li>
+          <li><i class="bi bi-people"></i><div><b>First come, first served.</b> When every copy is out you join the waitlist. Your {{ hold_hours }} hours start when your turn comes.</div></li>
+          <li><i class="bi bi-book"></i><div><b>One copy per title.</b> You can have each book reserved or borrowed once at a time.</div></li>
+          <li><i class="bi bi-bell"></i><div><b>We tell you.</b> You get a notification in My reservations when a waitlisted book is ready.</div></li>
+          <li><i class="bi bi-x-circle"></i><div><b>Change your mind?</b> Cancel or leave the waitlist any time so the next person can have it.</div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Related -->
+  {% if related %}
+    <h2 class="fs-2 fw-semibold mt-5 mb-3">More in {{ b.genre }}</h2>
+    <div class="row g-4">
+      {% for r in related %}
+        <div class="col-6 col-md-3">
+          <a href="{% url 'user_bookdetail' r.id %}" class="card-link">
+            <div class="book-card">
+              <div class="book-cover {% cycle 'c1' 'c2' 'c3' 'c4' %}">
+                {% if r.cover %}<img src="{{ r.cover.url }}" alt="{{ r.title }}">{% else %}<i class="bi bi-book"></i>{% endif %}
+              </div>
+              <div class="book-info">
+                <div class="book-title">{{ r.title }}</div>
+                <div class="book-author mb-0">{{ r.author }}</div>
+              </div>
+            </div>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // set the width of the hold bar
+  document.querySelectorAll('[data-pct]').forEach(function (el) {
+    el.style.width = el.getAttribute('data-pct') + '%';
+  });
+</script>
+{% endblock %}

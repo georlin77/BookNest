@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}Feedback - BookNest{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+   {% for m in messages %}
+    <div class="alert alert-success d-flex align-items-center gap-2">
+      <i class="bi bi-check-circle"></i> {{ m }}
+    </div>
+  {% endfor %}
+
+  <div class="row g-4">
+
+    <!-- New feedback form -->
+    <div class="col-lg-5">
+      <div class="page-card sticky-form">
+        <h3 class="fs-2 mb-3">Send feedback</h3>
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold" for="subject">Subject</label>
+            <input type="text" class="form-control" id="subject" name="subject" maxlength="200" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold" for="feedback">Your message</label>
+            <textarea class="form-control" id="feedback" name="feedback" rows="4" required></textarea>
+          </div>
+          <div class="mb-4">
+            <div class="form-label fw-semibold">Rating</div>
+            <div class="star-rating">
+              <input type="radio" name="rating" id="r5" value="5" checked><label for="r5" title="5 stars">★</label>
+              <input type="radio" name="rating" id="r4" value="4"><label for="r4" title="4 stars">★</label>
+              <input type="radio" name="rating" id="r3" value="3"><label for="r3" title="3 stars">★</label>
+              <input type="radio" name="rating" id="r2" value="2"><label for="r2" title="2 stars">★</label>
+              <input type="radio" name="rating" id="r1" value="1"><label for="r1" title="1 star">★</label>
+            </div>
+          </div>
+          <button class="btn btn-brand btn-lg w-100">Send feedback</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- My feedback list -->
+    <div class="col-lg-7">
+      <h3 class="fs-2 mb-3">My feedback</h3>
+
+      {% for f in feedbacks %}
+        <div class="fb-card">
+          <div class="d-flex justify-content-between align-items-start gap-3">
+            <div class="fw-semibold fs-5">{{ f.subject }}</div>
+            <div class="stars">{{ f.stars }}</div>
+          </div>
+          <p class="text-muted-2 my-2">{{ f.feedback }}</p>
+          <div class="d-flex justify-content-between align-items-center">
+            <small class="text-muted-2">{{ f.date|date:"d M Y, H:i" }}</small>
+            <div class="d-flex gap-2">
+              <a href="{% url 'user_editfeedback' f.id %}" class="btn btn-sm btn-outline-dark">
+                <i class="bi bi-pencil me-1"></i> Edit
+              </a>
+              <button type="button" class="btn btn-sm btn-outline-danger"
+                      data-bs-toggle="modal" data-bs-target="#deleteModal"
+                      data-url="{% url 'user_deletefeedback' f.id %}">
+                <i class="bi bi-trash me-1"></i> Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="fb-card text-center text-muted-2 py-5">
+          <i class="bi bi-chat-square-text fs-1"></i>
+          <p class="mt-2 mb-0">No feedback yet. Use the form to send your first message.</p>
+        </div>
+      {% endfor %}
+    </div>
+
+  </div>
+</div>
+
+<!-- Delete confirmation popup -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-body p-4">
+        <h4 class="fs-3">Delete this feedback?</h4>
+        <p class="text-muted-2">This cannot be undone.</p>
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Keep it</button>
+          <a href="#" id="confirmDelete" class="btn btn-danger">Delete feedback</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // the popup's Delete button gets the link of the feedback that was clicked
+  document.getElementById('deleteModal').addEventListener('show.bs.modal', function (e) {
+    document.getElementById('confirmDelete').href = e.relatedTarget.getAttribute('data-url');
+  });
+</script>
+{% endblock %}

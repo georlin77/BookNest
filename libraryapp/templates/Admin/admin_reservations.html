@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% block title %}Reservations - Admin - BookNest{% endblock %}
+
+{% block content %}
+<section class="hero hero-small">
+  <div class="container">
+    <h1 class="mb-1">Reservations and waitlist</h1>
+    <p class="hero-sub mb-0">See who is waiting, and lend books that are ready to collect.</p>
+  </div>
+</section>
+
+<div class="container py-5">
+
+  {% for m in messages %}
+    <div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %}">{{ m }}</div>
+  {% endfor %}
+
+  <!-- Tabs -->
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="?tab=ready" class="filter-chip {% if tab == 'ready' %}active{% endif %}">Ready to collect <span class="cnt">{{ ready_count }}</span></a>
+    <a href="?tab=waiting" class="filter-chip {% if tab == 'waiting' %}active{% endif %}">Waitlist <span class="cnt">{{ waiting_count }}</span></a>
+    <a href="?tab=history" class="filter-chip {% if tab == 'history' %}active{% endif %}">History</a>
+  </div>
+
+  <div class="table-wrap">
+
+    {% if tab == 'ready' %}
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr><th>Book</th><th>Member</th><th>Requested</th><th>Collect by</th><th class="text-end">Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ r.book.title }}</div>
+                <div class="small text-muted-2">{{ r.book.author }}</div>
+              </td>
+              <td>
+                <div class="fw-semibold">{{ r.user.name }}</div>
+                <div class="small text-muted-2">{{ r.user.phone|default:r.user.email }}</div>
+              </td>
+              <td class="text-nowrap small">{{ r.reserved_on|date:"d M Y" }}</td>
+                     <td class="text-nowrap">
+                <div class="small">{{ r.expires_at|date:"d M, g:i A" }}</div>
+                <span class="badge {% if r.urgent %}text-bg-warning{% else %}text-bg-success{% endif %}">{{ r.left_text }}</span>
+              </td>
+              <td class="text-end text-nowrap">
+                <form method="post" action="{% url 'admin_issue' r.id %}" class="d-inline">
+                  {% csrf_token %}
+                  <button class="btn btn-sm btn-brand"><i class="bi bi-box-arrow-up-right me-1"></i>Check out</button>
+                </form>
+                <form method="post" action="{% url 'admin_cancelreservation' r.id %}" class="d-inline" onsubmit="return confirm('Cancel this reservation?');">
+                  {% csrf_token %}
+                  <button class="btn btn-sm btn-outline-danger">Cancel</button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="text-center text-muted-2 py-5">No reservations are waiting to be collected.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+    {% elif tab == 'waiting' %}
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr><th>Book</th><th>Member</th><th>Place in line</th><th>Joined</th><th class="text-end">Action</th></tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ r.book.title }}</div>
+                <div class="small text-muted-2">{{ r.book.author }}</div>
+              </td>
+              <td>
+                <div class="fw-semibold">{{ r.user.name }}</div>
+                <div class="small text-muted-2">{{ r.user.phone|default:r.user.email }}</div>
+              </td>
+              <td><span class="badge text-bg-warning">#{{ r.position }} of {{ r.queue_total }}</span></td>
+              <td class="text-nowrap small">{{ r.reserved_on|date:"d M Y" }}</td>
+              <td class="text-end">
+                <form method="post" action="{% url 'admin_cancelreservation' r.id %}" onsubmit="return confirm('Remove this person from the waitlist?');">
+                  {% csrf_token %}
+                  <button class="btn btn-sm btn-outline-danger">Remove</button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="text-center text-muted-2 py-5">Nobody is on a waitlist.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+    {% else %}
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr><th>Book</th><th>Member</th><th>Outcome</th><th>Date</th></tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ r.book.title }}</div>
+                <div class="small text-muted-2">{{ r.book.author }}</div>
+              </td>
+              <td>
+                <div class="fw-semibold">{{ r.user.name }}</div>
+                <div class="small text-muted-2">{{ r.user.email }}</div>
+              </td>
+              <td>
+                {% if r.status == 'returned' %}<span class="badge text-bg-success">Returned</span>
+                {% elif r.status == 'expired' %}<span class="badge text-bg-danger">Expired</span>
+                {% else %}<span class="badge text-bg-secondary">Cancelled</span>{% endif %}
+              </td>
+              <td class="text-nowrap small">{{ r.updated|date:"d M Y, H:i" }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="text-center text-muted-2 py-5">No history yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

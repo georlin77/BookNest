@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}Manage books - Admin - BookNest{% endblock %}
+
+{% block content %}
+<section class="hero hero-small">
+  <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div>
+      <h1 class="mb-1">Manage books</h1>
+      <p class="hero-sub mb-0">{{ total }} book{{ total|pluralize }} in the library.</p>
+    </div>
+    <a href="{% url 'admin_addbook' %}" class="btn btn-brand btn-lg"><i class="bi bi-plus-lg me-1"></i> Add book</a>
+  </div>
+</section>
+
+<div class="container py-5">
+
+  <!-- Search -->
+  <form method="get" class="d-flex gap-2 mb-4" style="max-width: 32rem;">
+    <input type="text" name="q" value="{{ q }}" class="form-control form-control-lg" placeholder="Search title, author, ISBN or genre">
+    <button class="btn btn-brand px-4">Search</button>
+    {% if q %}<a href="{% url 'admin_managebooks' %}" class="btn btn-outline-secondary">Clear</a>{% endif %}
+  </form>
+
+  <div class="table-wrap">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>Cover</th>
+          <th>Title</th>
+          <th>ISBN</th>
+          <th>Genre</th>
+          <th>Copies in</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in books %}
+          <tr>
+            <td>
+              {% if b.cover %}
+                <img src="{{ b.cover.url }}" class="thumb" alt="{{ b.title }}">
+              {% else %}
+                <div class="thumb-empty"><i class="bi bi-book"></i></div>
+              {% endif %}
+            </td>
+            <td>
+              <div class="fw-semibold">{{ b.title }}</div>
+              <div class="small text-muted-2">{{ b.author }}</div>
+            </td>
+            <td class="text-nowrap">{{ b.isbn }}</td>
+            <td>{{ b.genre }}</td>
+            <td>
+              <span class="copies-pill">{{ b.available_copies }} / {{ b.total_copies }}</span>
+              {% if b.available_copies == 0 %}<span class="badge text-bg-warning ms-1">All out</span>{% endif %}
+            </td>
+            <td class="text-end text-nowrap">
+              <a href="{% url 'admin_editbook' b.id %}" class="btn btn-sm btn-outline-dark"><i class="bi bi-pencil me-1"></i>Edit</a>
+              <button type="button" class="btn btn-sm btn-outline-danger"
+                      data-bs-toggle="modal" data-bs-target="#deleteModal"
+                      data-url="{% url 'admin_deletebook' b.id %}"
+                      data-title="{{ b.title }}"><i class="bi bi-trash me-1"></i>Delete</button>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="text-center text-muted-2 py-5">
+              {% if q %}No books match your search.{% else %}No books yet. Click <b>Add book</b> to add the first one.{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Delete confirmation popup -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-body p-4">
+        <h4 class="fs-3">Delete this book?</h4>
+        <p class="text-muted-2"><b id="delTitle"></b> will be removed from the library. This cannot be undone.</p>
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Keep it</button>
+          <a href="#" id="confirmDelete" class="btn btn-danger">Delete book</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.getElementById('deleteModal').addEventListener('show.bs.modal', function (e) {
+    document.getElementById('confirmDelete').href = e.relatedTarget.getAttribute('data-url');
+    document.getElementById('delTitle').textContent = e.relatedTarget.getAttribute('data-title');
+  });
+</script>
+{% endblock %}

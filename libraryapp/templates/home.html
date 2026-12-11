@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}BookNest - Check the shelf before you make the trip{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <h1>Check the shelf before you make the trip.</h1>
+        <p class="hero-sub mt-3 fs-5">
+          Search the library, see if a book is in, and reserve it online.
+          If every copy is out, join the waitlist and we tell you when it is back.
+        </p>
+        <div class="mt-4 d-flex flex-wrap gap-3">
+          {% if request.session.my_id %}
+            <a href="{% url 'user_home' %}" class="btn btn-brand btn-lg px-4">Go to my home</a>
+          {% else %}
+            <a href="{% url 'register' %}" class="btn btn-brand btn-lg px-4">Create free account</a>
+            <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg px-4">Log in</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Preview of the search page we will build later -->
+      <div class="col-lg-6">
+        <div class="preview-card">
+          <div class="preview-search"><i class="bi bi-search me-2"></i>Search by title, author, ISBN or genre</div>
+
+          <div class="preview-item">
+            <div class="preview-cover"><i class="bi bi-book"></i></div>
+            <div class="flex-grow-1">
+              <div class="fw-semibold">Introduction to Algorithms</div>
+              <div class="small text-muted-2">Cormen, Leiserson, Rivest, Stein</div>
+            </div>
+            <span class="badge text-bg-success">2 of 3 in</span>
+          </div>
+
+          <div class="preview-item">
+            <div class="preview-cover amber"><i class="bi bi-book"></i></div>
+            <div class="flex-grow-1">
+              <div class="fw-semibold">Database System Concepts</div>
+              <div class="small text-muted-2">All copies out, due back soon</div>
+            </div>
+            <span class="badge text-bg-warning">Waitlist</span>
+          </div>
+          <p class="small text-muted-2 text-center mt-3 mb-0">Preview of the book search we will build later</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="py-5 mt-4">
+  <div class="container">
+    <h2 class="fs-1 fw-semibold mb-1">Everything you used to call the library for</h2>
+    <p class="text-muted-2 mb-4">Three things, all from your phone or laptop.</p>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="icon-box"><i class="bi bi-search"></i></div>
+          <h3 class="fs-4">Search</h3>
+          <p class="text-muted-2 mb-0">Find a book by name, author, ISBN or genre in one box.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="icon-box"><i class="bi bi-check2-circle"></i></div>
+          <h3 class="fs-4">Check availability</h3>
+          <p class="text-muted-2 mb-0">See if a copy is on the shelf, or when it is due back.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="icon-box"><i class="bi bi-bookmark-plus"></i></div>
+          <h3 class="fs-4">Reserve</h3>
+          <p class="text-muted-2 mb-0">Hold a copy, or wait in line when none is free.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="pb-5">
+  <div class="container">
+    <div class="how-box">
+      <h2 class="fs-1 fw-semibold mb-4">How it works</h2>
+      <div class="row g-4">
+        <div class="col-md-4 d-flex gap-3">
+          <span class="step-num">1</span>
+          <div><div class="fw-semibold">Register</div><div class="small text-muted-2">Create a member account with your email.</div></div>
+        </div>
+        <div class="col-md-4 d-flex gap-3">
+          <span class="step-num">2</span>
+          <div><div class="fw-semibold">Find your book</div><div class="small text-muted-2">Search and open a book to see its availability.</div></div>
+        </div>
+        <div class="col-md-4 d-flex gap-3">
+          <span class="step-num">3</span>
+          <div><div class="fw-semibold">Reserve or wait</div><div class="small text-muted-2">Reserve a free copy, or join the waitlist.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
